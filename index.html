@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Agende seu horário na Royal Barbearia. Toque no barbeiro Jonas e chame direto no WhatsApp para verificar a disponibilidade de horários."
+    />
+    <meta name="theme-color" content="#08090b" />
+    <link rel="icon" href="assets/logo-royal.png" type="image/png" />
+    <title>Royal Barbearia | Agende seu horário</title>
+    <style>
+      * { box-sizing: border-box; }
+
+      :root {
+        color-scheme: dark;
+        --yellow: #f4df00;
+        --bg: #08090b;
+        --panel: #15171b;
+        --line: #33353a;
+        --muted: #a6a8ad;
+        --text: #f7f7f7;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 28px 18px calc(34px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        background:
+          radial-gradient(ellipse 760px 420px at 50% -12%, rgba(244, 223, 0, .13), transparent 62%),
+          radial-gradient(ellipse at 50% -20%, #292b2e 0, #111316 44%, var(--bg) 78%);
+        color: var(--text);
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      .page {
+        width: min(100%, 600px);
+        text-align: center;
+      }
+
+      /* A logo recortada já vem sem o excesso de transparência.
+         Uma única regra controla o tamanho e preserva a proporção. */
+      .logo {
+        display: block;
+        width: min(84vw, 400px);
+        height: auto;
+        margin: 0 auto 30px;
+        object-fit: contain;
+        filter: drop-shadow(0 14px 28px rgba(0, 0, 0, .38));
+      }
+
+      .eyebrow {
+        margin: 0 0 18px;
+        color: var(--yellow);
+        font-size: clamp(.92rem, 3.6vw, 1.08rem);
+        font-weight: 800;
+        letter-spacing: .22em;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2.25rem, 9vw, 3.45rem);
+        line-height: 1.04;
+        letter-spacing: -.035em;
+      }
+
+      h1 span { color: var(--yellow); }
+
+      .intro {
+        max-width: 450px;
+        margin: 20px auto 34px;
+        color: #c3c5c9;
+        font-size: 1.04rem;
+        line-height: 1.62;
+      }
+
+      .barber-card {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        width: 100%;
+        padding: 19px 20px;
+        border: 1px solid #3a3b3e;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #1d1f24, #0f1013);
+        box-shadow: 0 18px 46px rgba(0, 0, 0, .48);
+        color: #fff;
+        text-align: left;
+        text-decoration: none;
+        transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+      }
+
+      .barber-card:hover,
+      .barber-card:focus-visible {
+        transform: translateY(-4px);
+        border-color: var(--yellow);
+        box-shadow: 0 22px 50px rgba(0, 0, 0, .58), 0 0 0 1px rgba(244, 223, 0, .22);
+        outline: none;
+      }
+
+      .portrait-wrap {
+        flex: 0 0 92px;
+        width: 92px;
+        height: 92px;
+        overflow: hidden;
+        border: 2px solid var(--yellow);
+        border-radius: 50%;
+        background: #292b2e;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, .42);
+      }
+
+      .portrait-wrap img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 34%;
+      }
+
+      .barber-info {
+        display: grid;
+        flex: 1;
+        gap: 6px;
+        min-width: 0;
+      }
+
+      .barber-info small {
+        color: var(--yellow);
+        font-size: .72rem;
+        font-weight: 800;
+        letter-spacing: .15em;
+      }
+
+      .barber-info strong {
+        font-size: clamp(1.45rem, 6vw, 1.75rem);
+        line-height: 1.1;
+      }
+
+      .barber-info em {
+        color: #c9cbcf;
+        font-size: .96rem;
+        font-style: normal;
+        line-height: 1.4;
+      }
+
+      .arrow {
+        display: grid;
+        flex: 0 0 46px;
+        width: 46px;
+        height: 46px;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--yellow);
+        color: #111;
+        font-size: 1.45rem;
+        font-weight: 800;
+      }
+
+      .hint {
+        margin: 20px 0 42px;
+        color: var(--muted);
+        font-size: .9rem;
+      }
+
+      footer {
+        color: #7d7f84;
+        font-size: .68rem;
+        font-weight: 800;
+        letter-spacing: .19em;
+      }
+
+      footer span {
+        padding: 0 5px;
+        color: var(--yellow);
+      }
+
+      @media (max-width: 430px) {
+        body { padding-inline: 16px; }
+        .logo { width: min(88vw, 360px); margin-bottom: 26px; }
+        .barber-card { gap: 14px; padding: 16px; }
+        .portrait-wrap { flex-basis: 78px; width: 78px; height: 78px; }
+        .arrow { flex-basis: 42px; width: 42px; height: 42px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .barber-card { transition: none; }
+        .barber-card:hover,
+        .barber-card:focus-visible { transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <img
+        class="logo"
+        src="assets/logo-royal.png"
+        alt="Royal Barbearia"
+        width="919"
+        height="343"
+      />
+
+      <p class="eyebrow">AGENDAMENTO ONLINE</p>
+      <h1>Escolha seu <span>barbeiro</span></h1>
+      <p class="intro">
+        Toque no barbeiro para chamar no WhatsApp e marcar seu horário em poucos segundos.
+      </p>
+
+      <a
+        class="barber-card"
+        href="https://wa.me/5581983534761?text=Ol%C3%A1%2C%20Jonas!%20Tudo%20bem%3F%20Gostaria%20de%20verificar%20a%20disponibilidade%20de%20hor%C3%A1rios%20para%20agendar%20um%20corte.%20Poderia%20me%20informar%20os%20hor%C3%A1rios%20dispon%C3%ADveis%3F"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Agendar com Jonas pelo WhatsApp"
+      >
+        <span class="portrait-wrap">
+          <img src="assets/jonas.jpg" alt="Foto de Jonas" width="720" height="720" />
+        </span>
+
+        <span class="barber-info">
+          <small>BARBEIRO</small>
+          <strong>Jonas</strong>
+          <em>Toque para agendar pelo WhatsApp</em>
+        </span>
+
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+
+      <p class="hint">Atendimento com horário marcado.</p>
+
+      <footer>ROYAL BARBEARIA <span>•</span> AGENDE SEU HORÁRIO</footer>
+    </main>
+  </body>
+</html>
