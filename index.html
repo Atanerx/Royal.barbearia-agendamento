@@ -78,86 +78,165 @@
         line-height: 1.62;
       }
 
+      /* Card do barbeiro — estado inicial compacto, sem foto.
+         Expande no hover (mouse), no foco do teclado e, no celular,
+         no primeiro toque (classe .is-expanded via JS). */
       .barber-card {
-        display: flex;
-        align-items: center;
-        gap: 18px;
-        width: 100%;
-        padding: 19px 20px;
+        position: relative;
+        display: block;
+        width: min(100%, 360px);
+        margin: 0 auto;
+        padding: 24px 26px;
         border: 1px solid #3a3b3e;
         border-radius: 20px;
         background: linear-gradient(135deg, #1d1f24, #0f1013);
         box-shadow: 0 18px 46px rgba(0, 0, 0, .48);
         color: #fff;
-        text-align: left;
+        text-align: center;
         text-decoration: none;
-        transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+        transition:
+          width .45s ease,
+          border-color .3s ease,
+          box-shadow .3s ease;
       }
 
-      .barber-card:hover,
+      .barber-card.is-expanded,
       .barber-card:focus-visible {
-        transform: translateY(-4px);
+        width: min(100%, 430px);
         border-color: var(--yellow);
         box-shadow: 0 22px 50px rgba(0, 0, 0, .58), 0 0 0 1px rgba(244, 223, 0, .22);
         outline: none;
       }
 
-      .portrait-wrap {
-        flex: 0 0 92px;
-        width: 92px;
-        height: 92px;
-        overflow: hidden;
-        border: 2px solid var(--yellow);
-        border-radius: 50%;
-        background: #292b2e;
-        box-shadow: 0 10px 28px rgba(0, 0, 0, .42);
+      @media (hover: hover) and (pointer: fine) {
+        .barber-card:hover {
+          width: min(100%, 430px);
+          border-color: var(--yellow);
+          box-shadow: 0 22px 50px rgba(0, 0, 0, .58), 0 0 0 1px rgba(244, 223, 0, .22);
+        }
       }
 
-      .portrait-wrap img {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center 34%;
-      }
-
-      .barber-info {
+      .barber-head {
         display: grid;
-        flex: 1;
         gap: 6px;
-        min-width: 0;
       }
 
-      .barber-info small {
+      .barber-head small {
         color: var(--yellow);
         font-size: .72rem;
         font-weight: 800;
         letter-spacing: .15em;
       }
 
-      .barber-info strong {
-        font-size: clamp(1.45rem, 6vw, 1.75rem);
+      .barber-head strong {
+        font-size: clamp(1.7rem, 7vw, 2.05rem);
         line-height: 1.1;
       }
 
-      .barber-info em {
+      .barber-head em {
         color: #c9cbcf;
-        font-size: .96rem;
+        font-size: .98rem;
         font-style: normal;
         line-height: 1.4;
       }
 
-      .arrow {
+      /* Indicador discreto de que o card abre */
+      .expand-chevron {
+        position: absolute;
+        top: 16px;
+        right: 16px;
         display: grid;
-        flex: 0 0 46px;
-        width: 46px;
-        height: 46px;
+        width: 30px;
+        height: 30px;
         place-items: center;
+        border: 1px solid #45474c;
         border-radius: 50%;
+        color: var(--yellow);
+        font-size: 1rem;
+        line-height: 1;
+        transition: opacity .3s ease, transform .35s ease;
+      }
+
+      .barber-card.is-expanded .expand-chevron,
+      .barber-card:focus-visible .expand-chevron {
+        opacity: 0;
+        transform: rotate(180deg);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .barber-card:hover .expand-chevron {
+          opacity: 0;
+          transform: rotate(180deg);
+        }
+      }
+
+      /* Área revelada: foto + seta para o WhatsApp.
+         grid-template-rows 0fr -> 1fr anima a altura suavemente. */
+      .card-reveal {
+        display: grid;
+        grid-template-rows: 0fr;
+        margin-top: 0;
+        opacity: 0;
+        transition:
+          grid-template-rows .45s ease,
+          margin-top .45s ease,
+          opacity .35s ease;
+      }
+
+      .card-reveal-inner {
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .barber-card.is-expanded .card-reveal,
+      .barber-card:focus-visible .card-reveal {
+        grid-template-rows: 1fr;
+        margin-top: 20px;
+        opacity: 1;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .barber-card:hover .card-reveal {
+          grid-template-rows: 1fr;
+          margin-top: 20px;
+          opacity: 1;
+        }
+      }
+
+      /* Retrato quadrado e centralizado: mostra o rosto inteiro,
+         sem cortar testa ou queixo como um banner largo cortaria. */
+      .portrait {
+        display: block;
+        width: min(62%, 196px);
+        height: auto;
+        aspect-ratio: 1;
+        margin: 0 auto;
+        border: 2px solid var(--yellow);
+        border-radius: 18px;
+        background: #292b2e;
+        object-fit: cover;
+        object-position: center 34%;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, .45);
+      }
+
+      .whatsapp-cta {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 16px;
+        padding: 15px 18px;
+        border-radius: 999px;
         background: var(--yellow);
         color: #111;
-        font-size: 1.45rem;
+        font-size: 1.02rem;
         font-weight: 800;
+        line-height: 1.2;
+      }
+
+      .whatsapp-cta .cta-arrow {
+        font-size: 1.3rem;
+        line-height: 1;
       }
 
       .hint {
@@ -181,15 +260,13 @@
       @media (max-width: 430px) {
         body { padding-inline: 16px; }
         .logo { width: min(88vw, 360px); margin-bottom: 26px; }
-        .barber-card { gap: 14px; padding: 16px; }
-        .portrait-wrap { flex-basis: 78px; width: 78px; height: 78px; }
-        .arrow { flex-basis: 42px; width: 42px; height: 42px; }
+        .barber-card { padding: 22px 20px; }
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .barber-card { transition: none; }
-        .barber-card:hover,
-        .barber-card:focus-visible { transform: none; }
+        .barber-card,
+        .card-reveal,
+        .expand-chevron { transition: none; }
       }
     </style>
   </head>
@@ -206,31 +283,84 @@
       <p class="eyebrow">AGENDAMENTO ONLINE</p>
       <h1>Escolha seu <span>barbeiro</span></h1>
       <p class="intro">
-        Toque no barbeiro para chamar no WhatsApp e marcar seu horário em poucos segundos.
+        Passe o mouse — ou toque — no nome do barbeiro para ver a foto e chamar no WhatsApp.
       </p>
 
       <a
         class="barber-card"
-href="https://wa.me/5581993534761?text=Ol%C3%A1%2C%20Jonas!%20Tudo%20bem%3F%20Gostaria%20de%20verificar%20a%20disponibilidade%20de%20hor%C3%A1rios%20para%20agendar%20um%20procedimento.%20Poderia%20me%20informar%20os%20hor%C3%A1rios%20dispon%C3%ADveis%3F%20%F0%9F%92%88%E2%9C%82%EF%B8%8F"        target="_blank"
+        id="jonas-card"
+        href="https://wa.me/5581993534761?text=Ol%C3%A1%2C%20Jonas!%20Tudo%20bem%3F%20Gostaria%20de%20verificar%20a%20disponibilidade%20de%20hor%C3%A1rios%20para%20agendar%20um%20procedimento.%20Poderia%20me%20informar%20os%20hor%C3%A1rios%20dispon%C3%ADveis%3F%20%F0%9F%92%88%E2%9C%82%EF%B8%8F"
+        target="_blank"
         rel="noopener noreferrer"
         aria-label="Agendar com Jonas pelo WhatsApp"
+        aria-expanded="false"
       >
-        <span class="portrait-wrap">
-          <img src="assets/jonas.jpg" alt="Foto de Jonas" width="720" height="720" />
-        </span>
+        <span class="expand-chevron" aria-hidden="true">⌄</span>
 
-        <span class="barber-info">
+        <span class="barber-head">
           <small>BARBEIRO</small>
           <strong>Jonas</strong>
-          <em>Toque para agendar pelo WhatsApp</em>
+          <em>Agendar pelo WhatsApp</em>
         </span>
 
-        <span class="arrow" aria-hidden="true">→</span>
+        <span class="card-reveal" aria-hidden="true">
+          <span class="card-reveal-inner">
+            <img
+              class="portrait"
+              src="assets/jonas.jpg"
+              alt=""
+              width="720"
+              height="720"
+            />
+            <span class="whatsapp-cta">
+              <span class="cta-arrow">→</span>
+              Chamar no WhatsApp
+            </span>
+          </span>
+        </span>
       </a>
 
       <p class="hint">Atendimento com horário marcado.</p>
 
       <footer>ROYAL BARBEARIA <span>•</span> AGENDE SEU HORÁRIO</footer>
     </main>
+
+    <script>
+      (function () {
+        var card = document.getElementById('jonas-card');
+        if (!card) return;
+
+        // Celular/tablet sem mouse: o primeiro toque só expande o card
+        // (foto + seta); o toque seguinte, já expandido, abre o WhatsApp.
+        var touchLike = window.matchMedia('(hover: none), (pointer: coarse)');
+
+        card.addEventListener('click', function (event) {
+          if (touchLike.matches && !card.classList.contains('is-expanded')) {
+            event.preventDefault();
+            card.classList.add('is-expanded');
+            card.setAttribute('aria-expanded', 'true');
+          }
+        });
+
+        // Tocar fora do card recolhe de volta ao estado compacto.
+        document.addEventListener('click', function (event) {
+          if (!card.contains(event.target) && card.classList.contains('is-expanded')) {
+            card.classList.remove('is-expanded');
+            card.setAttribute('aria-expanded', 'false');
+          }
+        });
+
+        // Mantém o aria-expanded em sincronia com hover/foco no desktop.
+        function syncExpanded(open) {
+          if (!card.classList.contains('is-expanded')) {
+            card.setAttribute('aria-expanded', open ? 'true' : 'false');
+          }
+        }
+        card.addEventListener('mouseenter', function () { syncExpanded(true); });
+        card.addEventListener('mouseleave', function () { syncExpanded(false); });
+        card.addEventListener('focus', function () { syncExpanded(true); });
+        card.addEventListener('blur', function () { syncExpanded(false); });
+      })();
+    </script>
   </body>
 </html>
