@@ -1,0 +1,497 @@
+<!doctype html>
+<!--
+  ============================================================
+  ROYAL BARBEARIA — Página de agendamento
+  ============================================================
+  COMO ATUALIZAR CADA COLABORADOR (é só trocar 2 coisas):
+
+  ADEILSON
+    • Foto: quando tiver a foto, salve como assets/adeilson.jpg
+      e troque o bloco <span class="portrait monogram">A</span>
+      por <img class="portrait" src="assets/adeilson.jpg" alt="" />
+    • Link da agenda: procure por  TROCAR: link da agenda do Adeilson
+      e substitua o href="#" pelo link dele.
+    • Especialidade: troque o texto "Especialidades" pela dele.
+
+  JONAS
+    • Foto: assets/jonas.jpg (já está no lugar)
+    • WhatsApp: o link já está pronto, com a mensagem preenchida.
+      O número não aparece na tela, só dentro do link.
+
+  SANDRO
+    • Foto: quando tiver a foto, salve como assets/sandro.jpg
+      e troque o bloco <span class="portrait monogram">S</span>
+      por <img class="portrait" src="assets/sandro.jpg" alt="" />
+    • Link da agenda: procure por  TROCAR: link da agenda do Sandro
+      e substitua o href="#" pelo link dele.
+    • Especialidade: troque o texto "Especialidades" pela dele.
+  ============================================================
+-->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Agende seu horário na Royal Barbearia. Escolha seu barbeiro: Adeilson, Jonas ou Sandro."
+    />
+    <meta name="theme-color" content="#08090b" />
+    <link rel="icon" href="assets/logo-royal.png" type="image/png" />
+    <title>Royal Barbearia | Agende seu horário</title>
+    <style>
+      * { box-sizing: border-box; }
+
+      :root {
+        color-scheme: dark;
+        --yellow: #f4df00;
+        --bg: #08090b;
+        --panel: #15171b;
+        --line: #33353a;
+        --muted: #a6a8ad;
+        --text: #f7f7f7;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 28px 18px calc(34px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        background:
+          radial-gradient(ellipse 760px 420px at 50% -12%, rgba(244, 223, 0, .13), transparent 62%),
+          radial-gradient(ellipse at 50% -20%, #292b2e 0, #111316 44%, var(--bg) 78%);
+        color: var(--text);
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      .page {
+        width: min(100%, 600px);
+        text-align: center;
+      }
+
+      /* A logo recortada já vem sem o excesso de transparência.
+         Uma única regra controla o tamanho e preserva a proporção. */
+      .logo {
+        display: block;
+        width: min(42vw, 200px);
+        height: auto;
+        margin: 0 auto 24px;
+        object-fit: contain;
+        filter: drop-shadow(0 14px 28px rgba(0, 0, 0, .38));
+      }
+
+      .eyebrow {
+        margin: 0 0 18px;
+        color: var(--yellow);
+        font-size: clamp(.92rem, 3.6vw, 1.08rem);
+        font-weight: 800;
+        letter-spacing: .22em;
+      }
+
+      h1 {
+        margin: 0 0 34px;
+        font-size: clamp(2.25rem, 9vw, 3.45rem);
+        line-height: 1.04;
+        letter-spacing: -.035em;
+      }
+
+      h1 span { color: var(--yellow); }
+
+      /* Os três cards empilhados, centralizados, com respiro entre eles. */
+      .barbers {
+        display: grid;
+        gap: 18px;
+        justify-items: center;
+      }
+
+      /* Card do barbeiro — estado inicial compacto, sem foto.
+         Expande no hover (mouse), no foco do teclado e, no celular,
+         no primeiro toque (classe .is-expanded via JS). */
+      .barber-card {
+        position: relative;
+        display: block;
+        width: min(100%, 360px);
+        padding: 24px 26px;
+        border: 1px solid #3a3b3e;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #1d1f24, #0f1013);
+        box-shadow: 0 18px 46px rgba(0, 0, 0, .48);
+        color: #fff;
+        text-align: center;
+        text-decoration: none;
+        transition:
+          width .45s ease,
+          border-color .3s ease,
+          box-shadow .3s ease;
+      }
+
+      .barber-card.is-expanded,
+      .barber-card:focus-visible {
+        width: min(100%, 430px);
+        border-color: var(--yellow);
+        box-shadow: 0 22px 50px rgba(0, 0, 0, .58), 0 0 0 1px rgba(244, 223, 0, .22);
+        outline: none;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .barber-card:hover {
+          width: min(100%, 430px);
+          border-color: var(--yellow);
+          box-shadow: 0 22px 50px rgba(0, 0, 0, .58), 0 0 0 1px rgba(244, 223, 0, .22);
+        }
+      }
+
+      .barber-head {
+        display: grid;
+        gap: 6px;
+      }
+
+      .barber-head small {
+        color: var(--yellow);
+        font-size: .72rem;
+        font-weight: 800;
+        letter-spacing: .15em;
+      }
+
+      .barber-head strong {
+        font-size: clamp(1.7rem, 7vw, 2.05rem);
+        line-height: 1.1;
+      }
+
+      .barber-head em {
+        color: #e8e9eb;
+        font-size: 1rem;
+        font-style: normal;
+        line-height: 1.4;
+      }
+
+      .barber-head .action {
+        color: var(--muted);
+        font-size: .92rem;
+        line-height: 1.4;
+      }
+
+      /* Indicador discreto de que o card abre */
+      .expand-chevron {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        display: grid;
+        width: 30px;
+        height: 30px;
+        place-items: center;
+        border: 1px solid #45474c;
+        border-radius: 50%;
+        color: var(--yellow);
+        font-size: 1rem;
+        line-height: 1;
+        transition: opacity .3s ease, transform .35s ease;
+      }
+
+      .barber-card.is-expanded .expand-chevron,
+      .barber-card:focus-visible .expand-chevron {
+        opacity: 0;
+        transform: rotate(180deg);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .barber-card:hover .expand-chevron {
+          opacity: 0;
+          transform: rotate(180deg);
+        }
+      }
+
+      /* Área revelada: foto (ou monograma) + botão de agendamento.
+         grid-template-rows 0fr -> 1fr anima a altura suavemente. */
+      .card-reveal {
+        display: grid;
+        grid-template-rows: 0fr;
+        margin-top: 0;
+        opacity: 0;
+        transition:
+          grid-template-rows .45s ease,
+          margin-top .45s ease,
+          opacity .35s ease;
+      }
+
+      .card-reveal-inner {
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .barber-card.is-expanded .card-reveal,
+      .barber-card:focus-visible .card-reveal {
+        grid-template-rows: 1fr;
+        margin-top: 20px;
+        opacity: 1;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .barber-card:hover .card-reveal {
+          grid-template-rows: 1fr;
+          margin-top: 20px;
+          opacity: 1;
+        }
+      }
+
+      /* Retrato vertical 4:5 — mesma área para foto e para o
+         espaço reservado (monograma) de quem ainda não tem foto. */
+      .portrait {
+        display: block;
+        width: min(70%, 238px);
+        height: auto;
+        aspect-ratio: 4 / 5;
+        margin: 0 auto;
+        border: 2px solid var(--yellow);
+        border-radius: 18px;
+        background: #292b2e;
+        object-fit: cover;
+        object-position: center;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, .45);
+      }
+
+      /* Espaço reservado para a foto: inicial do nome em dourado
+         sobre fundo preto texturizado, no mesmo enquadramento. */
+      .monogram {
+        display: grid;
+        place-items: center;
+        background:
+          radial-gradient(ellipse 90% 55% at 50% 18%, rgba(244, 223, 0, .14), transparent 65%),
+          repeating-linear-gradient(135deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 7px),
+          linear-gradient(160deg, #232529, #0c0d0f 72%);
+        color: var(--yellow);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(4.5rem, 18vw, 6.5rem);
+        font-weight: 700;
+        line-height: 1;
+        text-shadow: 0 6px 22px rgba(0, 0, 0, .55);
+      }
+
+      .cta {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 16px;
+        padding: 15px 18px;
+        border-radius: 999px;
+        background: var(--yellow);
+        color: #111;
+        font-size: 1.02rem;
+        font-weight: 800;
+        line-height: 1.2;
+      }
+
+      .cta .cta-arrow {
+        font-size: 1.3rem;
+        line-height: 1;
+      }
+
+      .hint {
+        margin: 26px 0 42px;
+        color: var(--muted);
+        font-size: .9rem;
+      }
+
+      footer {
+        color: #7d7f84;
+        font-size: .68rem;
+        font-weight: 800;
+        letter-spacing: .19em;
+      }
+
+      footer span {
+        padding: 0 5px;
+        color: var(--yellow);
+      }
+
+      @media (max-width: 430px) {
+        body { padding-inline: 16px; }
+        .logo { width: min(44vw, 180px); margin-bottom: 22px; }
+        .barber-card { padding: 22px 20px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .barber-card,
+        .card-reveal,
+        .expand-chevron { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <img
+        class="logo"
+        src="assets/logo-royal.png"
+        alt="Royal Barbearia"
+        width="919"
+        height="343"
+      />
+
+      <p class="eyebrow">AGENDAMENTO ONLINE</p>
+      <h1>Escolha seu <span>barbeiro</span></h1>
+
+      <div class="barbers">
+        <!-- ===== ADEILSON ===== -->
+        <!-- TROCAR: link da agenda do Adeilson (substituir o href="#" abaixo) -->
+        <a
+          class="barber-card"
+          href="#"
+          aria-label="Agendar horário com Adeilson"
+          aria-expanded="false"
+        >
+          <span class="expand-chevron" aria-hidden="true">⌄</span>
+
+          <span class="barber-head">
+            <small>BARBEIRO</small>
+            <strong>Adeilson</strong>
+            <em>Especialidades</em>
+            <span class="action">Agendar horário</span>
+          </span>
+
+          <span class="card-reveal" aria-hidden="true">
+            <span class="card-reveal-inner">
+              <!-- TROCAR: foto do Adeilson — salvar como assets/adeilson.jpg
+                   e substituir o monograma abaixo por:
+                   <img class="portrait" src="assets/adeilson.jpg" alt="" /> -->
+              <span class="portrait monogram">A</span>
+              <span class="cta">
+                <span class="cta-arrow">→</span>
+                Agendar horário
+              </span>
+            </span>
+          </span>
+        </a>
+
+        <!-- ===== JONAS ===== -->
+        <a
+          class="barber-card"
+          href="https://wa.me/5581993534761?text=Ol%C3%A1%2C%20Jonas!%20Tudo%20bem%3F%20Gostaria%20de%20verificar%20a%20disponibilidade%20de%20hor%C3%A1rios%20para%20agendar%20um%20procedimento.%20Poderia%20me%20informar%20os%20hor%C3%A1rios%20dispon%C3%ADveis%3F%20%F0%9F%92%88%E2%9C%82%EF%B8%8F"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Agendar com Jonas pelo WhatsApp"
+          aria-expanded="false"
+        >
+          <span class="expand-chevron" aria-hidden="true">⌄</span>
+
+          <span class="barber-head">
+            <small>BARBEIRO</small>
+            <strong>Jonas</strong>
+            <em>Corte e barba</em>
+            <span class="action">Agendar pelo WhatsApp</span>
+          </span>
+
+          <span class="card-reveal" aria-hidden="true">
+            <span class="card-reveal-inner">
+              <img
+                class="portrait"
+                src="assets/jonas.jpg"
+                alt=""
+                width="900"
+                height="1082"
+              />
+              <span class="cta">
+                <span class="cta-arrow">→</span>
+                Chamar no WhatsApp
+              </span>
+            </span>
+          </span>
+        </a>
+
+        <!-- ===== SANDRO ===== -->
+        <!-- TROCAR: link da agenda do Sandro (substituir o href="#" abaixo) -->
+        <a
+          class="barber-card"
+          href="#"
+          aria-label="Agendar horário com Sandro"
+          aria-expanded="false"
+        >
+          <span class="expand-chevron" aria-hidden="true">⌄</span>
+
+          <span class="barber-head">
+            <small>BARBEIRO</small>
+            <strong>Sandro</strong>
+            <em>Especialidades</em>
+            <span class="action">Agendar horário</span>
+          </span>
+
+          <span class="card-reveal" aria-hidden="true">
+            <span class="card-reveal-inner">
+              <!-- TROCAR: foto do Sandro — salvar como assets/sandro.jpg
+                   e substituir o monograma abaixo por:
+                   <img class="portrait" src="assets/sandro.jpg" alt="" /> -->
+              <span class="portrait monogram">S</span>
+              <span class="cta">
+                <span class="cta-arrow">→</span>
+                Agendar horário
+              </span>
+            </span>
+          </span>
+        </a>
+      </div>
+
+      <p class="hint">Atendimento com horário marcado.</p>
+
+      <footer>ROYAL BARBEARIA <span>•</span> AGENDE SEU HORÁRIO</footer>
+    </main>
+
+    <script>
+      (function () {
+        var cards = Array.prototype.slice.call(
+          document.querySelectorAll('.barber-card')
+        );
+        if (!cards.length) return;
+
+        // Celular/tablet sem mouse: o primeiro toque só expande o card
+        // (foto + botão); o toque seguinte, já expandido, segue o link.
+        var touchLike = window.matchMedia('(hover: none), (pointer: coarse)');
+
+        function collapse(card) {
+          card.classList.remove('is-expanded');
+          card.setAttribute('aria-expanded', 'false');
+        }
+
+        cards.forEach(function (card) {
+          card.addEventListener('click', function (event) {
+            var placeholder = card.getAttribute('href') === '#';
+
+            if (touchLike.matches && !card.classList.contains('is-expanded')) {
+              event.preventDefault();
+              // Expande este e recolhe os outros, para não empurrar a página.
+              cards.forEach(function (other) {
+                if (other !== card) collapse(other);
+              });
+              card.classList.add('is-expanded');
+              card.setAttribute('aria-expanded', 'true');
+              return;
+            }
+
+            // Link ainda não informado: não navega para lugar nenhum.
+            if (placeholder) event.preventDefault();
+          });
+
+          // Mantém o aria-expanded em sincronia com hover/foco no desktop.
+          function syncExpanded(open) {
+            if (!card.classList.contains('is-expanded')) {
+              card.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+          }
+          card.addEventListener('mouseenter', function () { syncExpanded(true); });
+          card.addEventListener('mouseleave', function () { syncExpanded(false); });
+          card.addEventListener('focus', function () { syncExpanded(true); });
+          card.addEventListener('blur', function () { syncExpanded(false); });
+        });
+
+        // Tocar fora dos cards recolhe todos ao estado compacto.
+        document.addEventListener('click', function (event) {
+          cards.forEach(function (card) {
+            if (!card.contains(event.target) && card.classList.contains('is-expanded')) {
+              collapse(card);
+            }
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
